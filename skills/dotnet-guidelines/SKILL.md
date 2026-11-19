@@ -57,7 +57,9 @@ Four settings are easy to mix up, and they fail differently:
 
 ### Target Frameworks
 
-**Target only the newest LTS framework, such as `net10.0`.** Add a standard-term release or an older target only when a project has a concrete need for it, and run your tests against every target you ship, because a framework nothing tests isn't really supported.
+**Target only the newest LTS framework.** Add a standard-term (STS) release or an older target only when a project has a concrete need for it, and run your tests against every target you ship, because a framework nothing tests isn't really supported.
+
+Don't rely on memory for which release is the newest LTS, since a new one ships every two years. Check Microsoft's [.NET support policy](https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core), which lists each release with its type (LTS or STS) and end-of-support date. Pick the newest LTS that is still in support and has shipped, not a preview.
 
 - **Each extra target needs its own runtime.** If you add a second target, confirm that each one runs with `dotnet run -f <tfm>` on a machine that has that runtime installed.
 - **A newer SDK proves little about older targets.** It can compile code that an older SDK rejects. If older SDKs matter, build with one in CI or pin it in `global.json`.
