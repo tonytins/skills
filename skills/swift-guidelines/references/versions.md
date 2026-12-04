@@ -10,9 +10,9 @@ package whose tools version says 6.2, even if your own toolchain builds it.
 **Sources.** Release notes on the [Swift blog](https://www.swift.org/blog/), the
 [Swift Evolution dashboard](https://www.swift.org/swift-evolution/) filtered by version,
 and the Revision History in [swiftlang/swift-book](https://github.com/swiftlang/swift-book).
-Entries marked **checked** were compiled or run on Swift 6.4.3. That shows they work on
-6.4.3, not exactly which release added them; the release comes from the sources above.
-Entries without the mark are from release notes only.
+Entries marked **checked** were compiled or run on Swift 6.4.3, and 6.3 entries also on
+6.3.3. A check shows a feature exists by that release; that it's new there comes from
+the sources above. Entries without the mark are from release notes only.
 
 ## Telling versions apart
 
@@ -22,12 +22,16 @@ Entries without the mark are from release notes only.
 | Which toolchains does the package claim? | `swift-tools-version` in `Package.swift` |
 | How is the source interpreted? | `swiftLanguageModes`, or the tools version's default (mode 6 from 6.0) |
 | Which future behaviors are on? | `.enableUpcomingFeature(…)` and `.enableExperimentalFeature(…)` in `swiftSettings` |
+| Which upcoming features does this compiler know, and which mode turns each on? | `swiftc -print-supported-features`, a JSON list with `enabled_in` for each |
 | Which OS does an API need on Apple platforms? | The API's availability in Apple's documentation, and a macOS build |
 | Which proposals shipped in a release? | The Evolution dashboard, filtered by version |
 
 ## Swift 6.4 (September 2026)
 
 ### Language
+
+Optional `some`, `@diagnose`, `await` in `defer`, and `withTaskCancellationShield` all fail
+on 6.3.3, so 6.4 is their floor. **Checked.**
 
 - **Optional `some` and `any` without parentheses** (SE-0521). `some Rocket?` instead of
   `(some Rocket)?`. **Checked.**
@@ -47,13 +51,11 @@ Entries without the mark are from release notes only.
   comment that says why.
 - **`await` in `defer`** (SE-0493). Async cleanup in a `defer` block runs to completion
   before the scope exits. **Checked.**
-- **Module selectors** (SE-0491). `ModuleA::getValue()` picks one module's declaration when
-  two imported modules share a name, and `Swift::Task { … }` reaches the standard
-  library's type past a local one. **Checked.** The 6.3 post also describes these.
-- **`@c` and `@implementation`.** `@c` exposes a Swift function or enum to C through the
-  generated header, and `@c(Name)` sets the C name. `@c @implementation` implements a
-  declaration from a C header instead, and Swift checks the two match. **Checked** for
-  plain `@c`. The 6.3 post also describes these.
+- **`~Sendable`** suppresses a type's inferred `Sendable` conformance. **Checked:** 6.3.3
+  rejects it with `'~Sendable' requires -enable-experimental-feature TildeSendable`. On
+  older toolchains, use `@available(*, unavailable) extension T: Sendable {}`.
+- Module selectors and `@c` also appear in the 6.4 post, but both shipped in 6.3; see
+  below.
 
 ### Standard library
 
@@ -81,9 +83,8 @@ older `platforms` floor.
 
 ### Swift Testing
 
-- **XCTest interop** (ST-0021). XCTest assertions inside `@Test` and `#expect` inside
-  `XCTestCase` are both recognized. The `SWIFT_TESTING_XCTEST_INTEROP_MODE` environment
-  variable sets how. **Checked**, with a failing `XCTAssertEqual` inside `@Test`:
+- **XCTest interop** (ST-0021). XCTest assertions inside `@Test` are now recognized. The
+  `SWIFT_TESTING_XCTEST_INTEROP_MODE` environment variable sets how. **Checked**, with a failing `XCTAssertEqual` inside `@Test`:
 
   | Mode | Result |
   | --- | --- |
@@ -92,7 +93,13 @@ older `platforms` floor.
   | `strict` | The run stops with a fatal error |
   | `none` | Ignored, and the test passes with no warning |
 
-  A failing `#expect` inside an `XCTestCase` fails that test in the default mode.
+  A failing `#expect` inside an `XCTestCase` fails that test in the default mode, as it
+  already did on 6.3.3.
+
+  **On 6.3 and earlier, a failing `XCTAssert` inside `@Test` passes silently**, with no
+  warning. **Checked** on 6.3.3, which also ignores `SWIFT_TESTING_XCTEST_INTEROP_MODE`.
+  Search a 6.3 suite for `XCTAssert` inside `@Test` functions; nothing else will find them.
+
   Set `SWIFT_TESTING_XCTEST_INTEROP_MODE=complete` in CI while migrating a suite, so a
   leftover `XCTAssert` can't pass silently.
 - **`CustomTestReflectable`** (ST-0022) customizes the values shown in a failed expectation.
@@ -121,28 +128,39 @@ older `platforms` floor.
 
 ### Language
 
-- **`@c`** and **module selectors**, as above. The 6.4 post describes them too, so treat
-  6.4 as the safe floor until you've built the code on 6.3.
-- **Library performance attributes.** `@specialize` ships prespecialized versions of a
-  generic API, `@inline(always)` guarantees inlining for direct calls, and
-  `@export(implementation)` exposes a function body to clients of an ABI-stable library.
-  These trade code size and library evolution for speed, so use them only when profiling
-  shows the need.
+- **Module selectors** (SE-0491). `ModuleA::getValue()` picks one module's declaration
+  when two imported modules share a name, where a plain `getValue()` fails with
+  `ambiguous use of 'getValue()'`. `Swift::Task { … }` reaches the standard library's
+  type past a local one. **Checked** on 6.3.3 with two real modules.
+- **`@c` and `@implementation`** (SE-0495). `@c` exposes a Swift function or enum to C,
+  and `@c(Name)` sets the C name. Only `public` declarations reach the generated header
+  (`-emit-clang-header-path`); an internal `@c` function compiles but is left out.
+  `@c @implementation` implements a declaration from an imported C header instead, and a
+  mismatch fails with `global function 'f' of type '(Int64) -> Int64' does not match type
+  '(Int32) -> Int32' declared by the header`. **Checked** on 6.3.3 and 6.4.3, which emit
+  the same header.
+- **Library performance attributes.** `@specialized(where T == Int)` (SE-0460) ships a
+  prespecialized version of a generic API, `@inline(always)` guarantees inlining for
+  direct calls, and `@export(implementation)` exposes a function body to clients of an
+  ABI-stable library. **Checked** that each compiles on 6.3.3. The spelling is
+  `@specialized`; `@specialize` is an unknown attribute. These trade code size and library
+  evolution for speed, so use them only when profiling shows the need.
 
 ### Swift Testing
 
 - **Warning issues** (ST-0013). `Issue.record("…", severity: .warning)` is reported but
-  doesn't fail the test. **Checked.**
+  doesn't fail the test. **Checked** on 6.3.3.
 - **Cancelling a test** (ST-0016). `try Test.cancel("reason")` stops the current test or
   argument case without failing it, for example to skip one unsupported argument.
-  **Checked.**
+  **Checked** on 6.3.3.
 - **Image attachments** (ST-0014, ST-0015, ST-0017) on Apple platforms and Windows.
 - Exit tests can capture values (ST-0012).
 
 ### SwiftPM
 
-- A preview of Swift Build, which became the default in 6.4.
-- `swift package show-traits` lists a package's traits. **Checked.**
+- A preview of Swift Build, with `--build-system swiftbuild`. **Checked:** the default on
+  6.3.3 is still `native`, with products in `.build/<triple>/debug`.
+- `swift package show-traits` lists a package's traits. **Checked** on 6.3.3.
 - Libraries used only by macros can share prebuilt swift-syntax.
 
 ### DocC
@@ -160,8 +178,10 @@ First official Swift SDK for Android.
   Needs tools version 6.2. **Checked.**
 - **`@concurrent`** and the **`NonisolatedNonsendingByDefault`** upcoming feature
   (SE-0461). With the feature on, a `nonisolated` `async` function runs on the caller's
-  actor, and `@concurrent` marks one that should always leave it. In 6.4.3 the feature is
-  still off by default in mode 6. **Checked.**
+  actor, and `@concurrent` marks one that should always leave it. **Checked:** the feature
+  is off by default in mode 6, and both 6.3.3 and 6.4.3 list it under
+  `-print-supported-features` as `"enabled_in": "7"`, so it becomes the default in
+  language mode 7.
 - **Raw identifiers** (SE-0451). Backticks can hold any name, such as
   ``func `parses an empty file`()``. Before 6.2, backticks only let a keyword be used as a
   name. **Checked.**
@@ -190,6 +210,23 @@ First official Swift SDK for Android.
   dependency.
 - **`Mutex`** in the `Synchronization` module. On Apple platforms it needs macOS 15 or the
   matching OS.
+
+## Running an older toolchain
+
+- Run a build on one toolchain with `swiftly run swift build +6.3.3`, and keep its
+  products apart with `--scratch-path` so two toolchains don't share `.build`.
+- **An older toolchain with a newer Xcode SDK can fail on flags it doesn't know.** Swift
+  6.3.3 with Xcode 27.2's macOS SDK failed every compile with
+  `unknown argument: '-target-arch-variant'`. Pointing `SDKROOT` at an SDK of the same era
+  fixed it:
+
+  ```sh
+  SDKROOT=/Library/Developer/CommandLineTools/SDKs/MacOSX26.5.sdk \
+      swiftly run swift test --scratch-path .build-6.3 +6.3.3
+  ```
+
+  `ls /Library/Developer/CommandLineTools/SDKs` lists what's installed. This was seen on
+  macOS; it wasn't tried on Linux.
 
 ## Older features worth knowing the floor for
 

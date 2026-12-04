@@ -455,7 +455,9 @@ caller's actor by default, so passing it a main-actor object fails with
 `sending 'self.box' risks causing data races`. The `NonisolatedNonsendingByDefault`
 upcoming feature makes such functions run on the caller's actor instead, and the error
 goes away. Check `Package.swift` for the feature before reasoning about where code runs,
-since the same source behaves differently with and without it.
+since the same source behaves differently with and without it. `swiftc
+-print-supported-features` lists it as enabled in language mode 7, so it will become the
+default there.
 
 ### Sendable
 
@@ -475,8 +477,9 @@ type 'Reading'`. Adding the conformance later is safe; removing it breaks caller
 
 To keep a type deliberately non-`Sendable`, such as a wrapper around a file descriptor,
 write `@available(*, unavailable) extension FileDescriptor: Sendable {}`, which also
-stops other code from adding the conformance. Swift 6.4.3 also accepts
-`struct FileDescriptor: ~Sendable`, which suppresses only the inferred conformance.
+stops other code from adding the conformance. Swift 6.4 also accepts
+`struct FileDescriptor: ~Sendable`, which suppresses only the inferred conformance; 6.3
+rejects it without an experimental flag.
 
 **Anti-pattern:** `@preconcurrency import`, `nonisolated(unsafe)`, or `@unchecked Sendable`
 to make an error go away. Each moves the check from the compiler to you. Use them only
@@ -571,7 +574,8 @@ func `sums ratings`(ratings: [Int], expected: Int) throws {
 
 **Anti-pattern:** `XCTAssertEqual` inside an `@Test`. In Swift 6.4's default `limited`
 interop mode, a failing `XCTAssert` there only adds a warning, and the test still passes.
-Use one framework's assertions per test, and run CI with
+On 6.3 it passes with no warning at all. Use one framework's assertions per test, and on
+6.4 run CI with
 `SWIFT_TESTING_XCTEST_INTEROP_MODE=complete` while migrating so leftovers fail. The
 modes are in [references/versions.md](references/versions.md).
 
@@ -627,6 +631,8 @@ Messages are from Swift 6.4.3; older toolchains word some differently.
 | An error disappears and a value is just `nil` | `try?` on a failure that needed reporting. Propagate it. |
 | `unable to type-check this expression in reasonable time` | A long expression mixing literals, operators, and overloads. Split it into named parts with explicit types. |
 | A test passes no matter what, with "Replace XCTest API such as 'XCTAssert'" | `XCTAssert` inside `@Test` under the default `limited` interop mode. Use `#expect` or `#require`, and `SWIFT_TESTING_XCTEST_INTEROP_MODE=complete` in CI. |
+| `unknown argument: '-target-arch-variant'` on every compile | An older toolchain, such as 6.3.3, with a newer Xcode SDK. Point `SDKROOT` at an SDK of the same era; see [references/versions.md](references/versions.md). |
+| `'~Sendable' requires -enable-experimental-feature TildeSendable` | Swift 6.3 or older. Use an unavailable `Sendable` extension instead. |
 | A script can't find the built binary after moving to 6.4 | Swift Build is the default, and products moved to `.build/out/Products/Debug`. Use `swift build --show-bin-path`. |
 | `'InlineArray' is only available in macOS 26.0 or newer` | Newer standard library types need a newer Apple OS as well as the toolchain. See [references/versions.md](references/versions.md). |
 | `macro 'expect(throws:…)' requires that 'E' conform to 'Equatable'` | `#expect(throws: SomeError.case)` compares values. Make the error `Equatable`, or pass `SomeError.self`. |
