@@ -22,12 +22,22 @@ each release. The book tracks the newest Swift, so check a feature against the p
 toolchain before using it. For DocC comments and catalogs, use the swift-docc skill if
 it's available.
 
+Two references hold detail this file only summarizes:
+
+- [references/api-design.md](references/api-design.md): naming, terminology, protocol
+  names, and API design. Read it when naming something public or reviewing an API.
+- [references/versions.md](references/versions.md): what changed in each release from
+  Swift 6.0 to 6.4, and which features need which toolchain. Read it when a feature may
+  be newer than the project's toolchain or tools version, or when behavior differs
+  between toolchains.
+
 ## Workflow
 
 ### Check the toolchain first
 
 - Run `swift --version`. Language features, diagnostics, and defaults change between
-  releases, and this file was checked against Swift 6.4.3.
+  releases, and this file was checked against Swift 6.4.3. Look up anything that may be
+  newer than the project's toolchain in [references/versions.md](references/versions.md).
 - Read `Package.swift`. Note the tools version, language modes, `platforms`, upcoming
   features, `defaultIsolation`, and targets.
 - Check which toolchains and platforms CI covers, so you know what your own run can't
@@ -143,34 +153,23 @@ Raising the floor is simpler, but it's a breaking change for those users. Check 
 simpler API already covers the need before doing either. Foundation also differs across
 platforms, so test on each one a package claims to support.
 
-## Naming
+## Naming and API Design
 
-Clarity at the point of use comes first, even at the cost of a few extra characters.
-
-- Name variables, parameters, and associated types after their role, not their type. A
-  `String` might be `title` or `identifier`.
-- Include every word needed to remove ambiguity at the call site, and drop words that
-  carry no information there.
-- When a type is too weak to convey a role, such as two `Int` parameters in a row, the
-  name has to do that work.
-- If the natural name collides with a keyword or native type, adjust it rather than
-  fight the collision. A `Bool` case naturally called `true` becomes `isTrue`.
+Clarity at the point of use comes first, even at the cost of a few extra characters. Name
+things after their role, not their type, and make calls read as English at the call site.
+For the full rules on names, terminology, protocol names, argument labels, and side
+effects, read [references/api-design.md](references/api-design.md) whenever you name
+something public or review an API.
 
 **Anti-pattern:** naming by type (`string`, `array`, `dict`) or by Hungarian prefix
 (`strTitle`, `arrItems`). The type is already in the declaration.
 
+**Anti-pattern:** a `Bool` parameter that switches behavior, like `load(path, true)`. Use a
+label at minimum, and an enum when there are, or may soon be, more than two meanings.
+
 Raw identifiers (Swift 6.2 and later) allow any characters between backticks, such as
-``func `parses an empty file`()``. Use them for test names, where they read as
-sentences in the test report. Don't use them for API that other code calls.
-
-### Terminology
-
-- Prefer a common word over an obscure one with the same meaning. Keep terms of art for
-  when they capture something that would otherwise be lost, and use them in their
-  established sense.
-- Avoid abbreviations, especially nonstandard ones.
-- Follow Swift and platform precedent rather than simplifying a name at the cost of
-  conflicting with convention.
+``func `parses an empty file`()``. Use them for test names, where they read as sentences in
+the test report. Don't use them for API that other code calls.
 
 ## Comments
 
@@ -302,13 +301,6 @@ func adopt(_ pet: some Adoptable) {
 }
 ```
 
-Naming:
-
-- If the type *is something*, use a noun: `Sequence`, `View`, `Repository`.
-- If it *is doing something*, use an `ing` adjective: `Loading`, `Generating`.
-- If *something is done to* it, use an `able` or `ible` adjective: `Comparable`,
-  `Codable`.
-
 Using protocols as types:
 
 - **Pattern:** `some Protocol` for parameters and return types. It keeps the concrete type
@@ -367,36 +359,6 @@ module.
 **Anti-pattern:** `public` on everything in a library. Every public name is a promise, and
 removing it later is a breaking change. **Anti-pattern:** `@testable import` as the only
 way the package's own targets reach each other. Use `package`.
-
-## API Design
-
-### Names
-
-- Favor names that read as grammatical English at the call site.
-- Start factory methods with `make`: `x.makeIterator()`.
-- The first argument to an initializer or factory shouldn't form a phrase with the base
-  name: `x.makeWidget(cogCount: 47)`.
-- Name functions after their side effects:
-  - No side effects: a noun phrase, such as `x.distance(to: y)`.
-  - Side effects: an imperative verb phrase, such as `x.sort()` or `x.append(y)`.
-  - For mutating and nonmutating pairs, a verb operation uses the imperative for mutating
-    and `ed` or `ing` for nonmutating (`sort`, `sorted`). A noun operation uses the noun
-    for nonmutating and a `form` prefix for mutating (`union`, `formUnion`).
-- Booleans read as assertions about the receiver: `x.isEmpty`, `line1.intersects(line2)`.
-
-### Argument labels
-
-- Omit labels when the arguments can't usefully be told apart: `min(a, b)`,
-  `zip(first, second)`.
-- Omit the first label in a value-preserving conversion: `Int64(someUInt32)`.
-- When the first argument is part of a prepositional phrase, start the label at the
-  preposition: `x.removeBoxes(havingLength: 12)`, `x.move(from: start, to: end)`.
-- Otherwise, if it's part of a grammatical phrase, fold those words into the base name
-  and omit the label: `x.addSubview(y)`.
-
-**Anti-pattern:** a `Bool` parameter that switches behavior, like
-`load(path, true)`. Use a label at minimum, and an enum when there are, or may soon be,
-more than two meanings.
 
 ## Error Handling
 
@@ -607,9 +569,11 @@ func `sums ratings`(ratings: [Int], expected: Int) throws {
 }
 ```
 
-**Anti-pattern:** `XCTAssertEqual` inside an `@Test`. On Swift 6.4.3 a failing
-`XCTAssert` there only adds a warning, and the test still passes. (`#expect` inside an
-`XCTestCase` is reported as a failure on 6.4.3.) Use one framework's assertions per test.
+**Anti-pattern:** `XCTAssertEqual` inside an `@Test`. In Swift 6.4's default `limited`
+interop mode, a failing `XCTAssert` there only adds a warning, and the test still passes.
+Use one framework's assertions per test, and run CI with
+`SWIFT_TESTING_XCTEST_INTEROP_MODE=complete` while migrating so leftovers fail. The
+modes are in [references/versions.md](references/versions.md).
 
 **Anti-pattern:** `Task.sleep` or a fixed delay to wait for async work. Await the work
 directly, or use `confirmation` for callbacks.
@@ -662,6 +626,8 @@ Messages are from Swift 6.4.3; older toolchains word some differently.
 | Memory grows and `deinit` never runs | A reference cycle, often a stored closure capturing `self`. Capture `self` weakly. |
 | An error disappears and a value is just `nil` | `try?` on a failure that needed reporting. Propagate it. |
 | `unable to type-check this expression in reasonable time` | A long expression mixing literals, operators, and overloads. Split it into named parts with explicit types. |
-| A test passes no matter what, with "Replace XCTest API such as 'XCTAssert'" | `XCTAssert` inside `@Test`. Use `#expect` or `#require`. |
+| A test passes no matter what, with "Replace XCTest API such as 'XCTAssert'" | `XCTAssert` inside `@Test` under the default `limited` interop mode. Use `#expect` or `#require`, and `SWIFT_TESTING_XCTEST_INTEROP_MODE=complete` in CI. |
+| A script can't find the built binary after moving to 6.4 | Swift Build is the default, and products moved to `.build/out/Products/Debug`. Use `swift build --show-bin-path`. |
+| `'InlineArray' is only available in macOS 26.0 or newer` | Newer standard library types need a newer Apple OS as well as the toolchain. See [references/versions.md](references/versions.md). |
 | `macro 'expect(throws:…)' requires that 'E' conform to 'Equatable'` | `#expect(throws: SomeError.case)` compares values. Make the error `Equatable`, or pass `SomeError.self`. |
 | A conforming type's method is ignored through `some P` | The method lives only in a protocol extension, not in the protocol's requirements. |
