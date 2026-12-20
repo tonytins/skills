@@ -148,6 +148,8 @@ How an agent writes text a user reads. [Owner] and other developers write it how
 
 **In-universe text** is what comes from inside the product's world, such as [messages, notifications, dialogue, or news]. *This only applies to games, delete this section if the project doesn't use this.*
 
+- Where the text isn't hardcoded, treat the agent's lines as placeholders, good enough for now. Offer suggestions and advice, and leave the final lore to the user.
+- The user's lore doesn't have to describe literal reality to explore something real. Familiarity outranks realism, unless that's the point.
 - Write it in [the voice, tense, and case], as in `[example]`.
 - Urgent text says what's wrong first, and jokes after, if at all.
 - Stop at the joke. Most lines are one flat statement with the nonsense built in; add a second only for a turn the first can't make.
