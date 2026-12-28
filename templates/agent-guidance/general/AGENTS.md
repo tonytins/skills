@@ -1,10 +1,21 @@
-# Project Guidelines
+# Project Guidelines for Coding Agents
 
 Replace the bracketed placeholders with your project's details, and delete any sections or bullets that don't apply.
 
 ## Project structure
 
 [Project Name] is [one-sentence description of what it is], by [owner], written in [language] with [key libraries or frameworks]. [If it takes ideas or code from another project, name that project and its license here, and say which project's decisions win where they disagree.] See [the roadmap](docs/ROADMAP.md) for where it's going.
+
+This file holds the rules every change follows. Read the guide for the work at hand rather than all project documentation.
+
+| Working on | Read |
+| --- | --- |
+| Finding where something lives or understanding a subsystem | [the architecture docs](docs/architecture.md), [Project structure](#project-structure), then [REVIEW.md](REVIEW.md) |
+| Building or verifying a change | [Build and test](#build-and-test) |
+| [Area such as storage, formats, or saves] | [the relevant guides], and [REVIEW.md](REVIEW.md) |
+| Interface, layout, input, or drawing | [Interface](#interface), [the language and framework section](#language-and-framework), and [REVIEW.md](REVIEW.md) |
+| [Area such as content, text, or the public API] | [the relevant guide] and [User-facing text](#user-facing-text) |
+| Roadmap, release, or documentation status | [the roadmap](docs/ROADMAP.md), and [Keeping docs current](#keeping-docs-current) |
 
 [Describe the packages, modules, or folders side by side and how they depend on each other. Keep it short enough to scan: each one's job and what it must not know. Only name paths that exist.]
 
@@ -29,8 +40,9 @@ Favor forward compatibility: older readers should safely handle what newer write
 - Move the version or format only for a change older readers can't safely handle, and reject unsupported versions or required features with a clear error.
 - Test both directions: old data with the new reader, and new optional data with a reader that doesn't know it.
 - Add only the compatibility behavior the format needs, without speculative extension machinery.
-- [If the project replaces an earlier version, another language, or another format:] Port what the product does, not how the old code did it, and match behavior users depend on.
+- [If the project replaces an earlier version, another language, or another format:] Port what the product does, not how the old code did it. It should behave like the old one, but doesn't have to match it tick for tick; where a match comes cheap, keep it. Match behavior users depend on.
 - List the supported platforms, versions, and formats, and note any that aren't supported yet. Meeting an unsupported one, the product says so, and never skips it in silence.
+- CI may build and test on only some supported platforms. Say when a change was tried on one platform and not another.
 
 ## Build and test
 
@@ -42,14 +54,20 @@ Favor forward compatibility: older readers should safely handle what newer write
 
 The build must finish without new warnings, and every package's tests must pass. Passing tests do not prove the product works.
 
-- Run [the focused check] when a change affects [simulation, storage, or command-line behavior].
+A test fails because something is broken, not because a number was changed on purpose. Don't write one that holds two things equal when they're meant to change apart, such as [generated content] and [its fallback]: check that each works.
+
+Keep dependencies that several packages share at the same version in all of them.
+
+- Run [the focused check] when a change affects [the affected subsystem, such as storage or command-line behavior].
 - Run the [program] when a change affects what it does or how it responds. Passing tests do not show that a screen works.
 - Look at a graphical change as [Visual Checks](#visual-checks) says.
 - Report checks that ran and anything important that could not be checked. Do not turn an unchecked test into a completed result.
 
-[If the program has scripted checks or scenarios, describe how to run one and what its exit codes mean. Note that a check doesn't stand in for using the product.]
+[If the program has scripted checks or scenarios, describe how to run one and what its exit codes mean. Keep the command line testable as a script runs it, with stable exit codes and its own output separate from the application log. Note that a check doesn't stand in for using the product.]
 
-[Describe debug switches, if any. Keep them as environment variables for developers, never as settings users see, and document each one's values and default.]
+[Describe debug switches, if any. Keep them as environment variables for developers, never as settings users see, and document each one's values and default. Users' own choices belong in [settings file].]
+
+[If the product has a developer console or test commands, say how to open it and what its test commands do.]
 
 ### Checking the interface
 
@@ -88,7 +106,24 @@ Anything else needs [owner]'s approval and must build on [supported platforms] w
 - Keep shared appearance, styles, or formatting in one place ([shared appearance file]), and let each screen or document reference them rather than setting its own values.
 - Text a user reads goes in [text tables or resource files], not in code or definitions.
 - Keep each window, command, or view in its own type with its own handler, run by [window manager or dispatcher]. A shared piece is told what to do with its result rather than checking which context it's in.
+- A window or prompt that asks for an answer says which buttons Enter and Escape press. Escape keeps things as they are, and Enter never deletes, spends, or agrees to something. List controls in the order Tab should reach them.
 - Keep product-specific behavior in this repository. When a shared library is missing something reusable, work around it here and raise it upstream rather than patching a copy.
+
+## Art and assets
+
+*Delete this section if the project has no art or other assets of its own.*
+
+[Project]'s own art and assets, such as [icons, sounds, or sample content], are under [asset license], so anyone can use them for anything. The code stays under [code license].
+
+- New assets made for [project] go under [asset license], and say so in the README beside them.
+- Assets from elsewhere keep their own license, and so does anything made from them: [example] stays under [its license], however it's changed. It has to be compatible with [code license].
+- Say where assets came from in the README beside them, and list the project's own in [its assets README].
+
+## Sessions, not modes
+
+*Delete this section if the product has no separate modes.*
+
+[Feature A], [feature B], and [other mode] are separate sessions over the same core. Each one chooses its own interface, commands, and rules ([example]). Don't add a flag that a shared loop checks to tell them apart. If two sessions need the same behavior, share the piece, not the loop.
 
 ## Golden Rules
 
@@ -101,6 +136,19 @@ Anything else needs [owner]'s approval and must build on [supported platforms] w
 - **Start small and try it.** Build a prototype early, keep it portable and understandable, and rebuild the clumsy parts. Prefer reuse and plain formats over local efficiency or custom interfaces that trap the work.
 - **Keep it simple.** When approaches meet the same need, prefer the one with fewer parts, assumptions, and special cases. Don't mistake less code or a direct first version for simplicity: choose the shape that is easiest to understand, change, and get right, such as an interface that keeps policy apart from mechanism or a table in place of a branch chain. Keep complexity when a real requirement needs it; don't add machinery for a feature the project doesn't need yet.
 - **Say what you're unsure of**: assumptions, unverified behavior, and what needs testing.
+
+### Separate Concerns
+
+When a design gets complicated, look for two jobs being done as one. Pull them apart into pieces that each decide one thing, and build the whole by putting them together. [Example].
+
+- **Give each decision one owner**, and have everything else ask it. Two places that both decide will disagree.
+- **Split by what changes for different reasons.** What the system does, how it looks, what it's called, and how it's kept on disk each change on their own.
+- **Keep what's for show apart from what counts.** [Labels, icons, and color] read the state and never steer it.
+- **Keep the rule apart from what carries it out**, so the rule can be tested with no screen open. Whoever carries something out is told what to do, not which case it's in: a confirmation is handed what to do with the answer.
+- **Pass plain values across the line.** If one side has to know how the other works, the line is in the wrong place.
+- **Add a piece before another case.** When a third kind joins a rule written for two, take the rule out first, and the new kind becomes one more value handed to it.
+- **Reach for a plain value first**, and a protocol, such as [example], once several kinds answer the same question.
+- **Split when there are two concerns, not to be tidy.** Something only ever changed, read, and tested with its neighbor belongs with it, and a layer that only passes things along separates nothing.
 
 ### Never crash (Outranks Feature Work)
 
@@ -136,29 +184,18 @@ Trust the reader. Lead with the outcome or decision, explain only what matters, 
 
 How an agent writes text a user reads. [Owner] and other developers write it however they like.
 
-[Project] is [a tool, a game, or both], and each part has its own voice. [All its text is in [locale], with spelling such as `[...]`.]
+[Project] is [a tool, a service, or both], and each part has its own voice. [All its text is in [locale], with spelling such as `[...]`.]
 
 **The interface** is the windows, menus, settings, and the product's own notices. It reads like [style].
 
 - Keep it tight: no padding, no remedies, and no advice.
 - Say what the user can see happening, and add only the context they can't see. `[Example]` says why a thing can't be done, and stops there.
+- Buttons, menu items, tabs, and window titles are in title case, as Apple and Gnome have it: `Start Over`, `Load a City`. Labels, descriptions, and questions are in sentence case.
 - Say what a choice would lose, such as changes since the last save. That's context, not advice.
 - Use the product's own words where they're part of using it, such as calling a [role] a [term].
 - Name things the way the user knows them, and leave out explanations the user expects.
 
-**In-universe text** is what comes from inside the product's world, such as [messages, notifications, dialogue, or news]. *This only applies to games, delete this section if the project doesn't use this.*
-
-- Where the text isn't hardcoded, treat the agent's lines as placeholders, good enough for now. Offer suggestions and advice, and leave the final lore to the user.
-- The user's lore doesn't have to describe literal reality to explore something real. Familiarity outranks realism, unless that's the point.
-- Write it in [the voice, tense, and case], as in `[example]`.
-- Urgent text says what's wrong first, and jokes after, if at all.
-- Stop at the joke. Most lines are one flat statement with the nonsense built in; add a second only for a turn the first can't make.
-- Don't have characters, documents, or interface text recite how their world works. People don't tell each other things they both already know. If two people discuss the setting, give one a reason that fits the moment, such as disagreeing, warning, or deciding.
-- Never use "as you know" or a similar nod to shared knowledge to slip in a fact. If a detail matters, show it through use, consequence, or a decision; if it doesn't, leave it out.
-- Foreshadow with an ordinary detail. `[Example]` never mentions what's to come.
-- The people in it are people: no one is a prop, and a trait is only who someone is, as in `[example]`.
-- Report nonsense with a straight face. [Note any in-world publications or sources and how each sounds.]
-- Write new lines rather than borrowing another work's.
+[Content the product writes itself, such as messages or notifications, goes here with its own voice rules. Delete this note if the product has none.]
 
 ### Credits
 
@@ -186,24 +223,28 @@ If none of these environments are available, stop and say so.
 
 *Delete this section if the project doesn't use this versioning scheme.*
 
-In a version such as `0.8.213`, `0.8` is the release, the `2` is the feature band, and `13` counts the commits since the band began.
+In a version such as `1.0.213`, `1.0` is the release, the `2` is the feature band, and `13` counts the commits since the band began.
 
-A band is one part of a release, such as [a named feature], that's worth having without the parts after it. Bands split a release into parts small enough to plan, try, and review one at a time.
+A band is one part of a release, such as [a named feature], that's worth having without the parts after it. Bands split a release into parts small enough to plan, try, and review one at a time. They're a guide to that, and bend when the work does: .NET, which they're after, defines a band by the quarter, but gives each release as many as it needs, and has the next release under way before the last band is out.
 
-- **Plan in bands, then in phases.** A large piece of work is split into bands, each listed in [the roadmap](docs/ROADMAP.md) with what it's for. A band is split into three to five phases, numbered from 1 in each band, and each phase leaves the product working. Work that fits in one or two commits needs no band of its own, and goes in the one that's open.
-- **Bands go in order**: `1xx`, then `2xx`, and so on, with one open at a time. Set `[version file]` to the next hundred, such as `0.8.200`, in the commit that starts a band. The last band ends there, however few numbers it used, and later fixes to it go in the open one.
-- **A band ends whole.** Its phases are done, or moved to another band, the packages' tests pass, and the product has been run. What's left over is written on the roadmap.
+- **Plan in bands, then in phases.** A large piece of work is split into bands, each listed in [the roadmap](docs/ROADMAP.md) with what it's for. A band is split into phases, usually three to five, numbered from 1 in each band, and each phase leaves [the product] working. Work that fits in one or two commits needs no band of its own, and goes in the one that's open.
+- **Bands go in order**: `1xx`, then `2xx`, and so on, with one open at a time. Set `[version file]` to the next hundred, such as `1.0.200`, in the commit that starts a band. The last band ends there, however few numbers it used, and later fixes to it go in the open one. A release has as many bands as it needs, up to nine.
+- **A band ends working.** The packages' tests pass, and [the product] has been run. Its phases are done, or moved to another band or the next release, and the roadmap says which.
+- **A band can lead into the next release.** Its final phase can be what opens that release, such as a band of `1.0` opening `1.1`. `[version file]` then goes to the release's first band, such as `1.1.100`, in that phase's first commit.
+- **End a band on the next one's scaffold.** Once [owner] has agreed the next band's plan, the last phase of the open band lays its groundwork: types, formats, and checks that change nothing a user would notice. The next band then opens on its first working piece, as its phase 1. Skip it when there's nothing to lay, and take it out if the plan changes.
 - **Split a band that outgrows its theme** rather than stretch it. It has 100 numbers at most.
-- **Name the band and the phase** at the end of a commit's subject, such as `(0.8.2xx, phase 1)`.
-- **[Owner] decides** what the bands are and when a new release, such as `0.9.100`, begins.
+- **Name the band and the phase** at the end of a commit's subject, such as `(1.0.2xx, phase 1)`.
+- **[Owner] decides** what the bands are and when a new release, such as `1.1.100`, begins.
 
 ## Keeping docs current
 
 Describe only what works today.
 
 - [changelog.md](changelog.md): only changes a user would notice, under the version the build reports for that commit. [Describe how the version is derived, and note any file that sets the base version.]
-- `docs/ROADMAP.md`: tick what landed or take it off the open list, with evidence, and add a revision-history line. Leave scope decisions to [owner].
-- [Format docs and schemas]: update them when a format changes, and [saving docs] when the product treats its files differently.
+- `docs/ROADMAP.md` and [the scorecard](docs/scorecard.md): keep both short. The roadmap lists the phases of the open band, and when a band ends, it becomes a line under Done. The scorecard has [release]'s rows, with evidence, and whatever isn't finished; one from before is in the archive, and comes back when a change affects it. No percentages or estimates. Leave scope decisions to [owner].
+- [Lore or style guide]: only when [owner] asks.
+- [Format docs and schemas]: update them when a format or a command changes, and [saving docs] when the product treats its files differently. [Archive folder] holds the formats and changelogs from before [version], and stays as it is.
+- [Architecture doc] when a package, a session, or the way the product runs changes.
 - [README.md](README.md) when setup or build steps change, and this file when the layout or rules change.
 
 State breaking changes, new dependencies, and anything you couldn't verify in the summary or commit message. If you notice a risk outside your task, report it rather than fixing it quietly.
