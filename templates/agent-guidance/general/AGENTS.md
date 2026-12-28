@@ -4,18 +4,18 @@ Replace the bracketed placeholders with your project's details, and delete any s
 
 ## Project structure
 
-[Project Name] is [one-sentence description of what it is], by [owner], written in [language] with [key libraries or frameworks]. [If it takes ideas or code from another project, name that project and its license here, and say which project's decisions win where they disagree.] See [the roadmap](docs/ROADMAP.md) for where it's going.
+[Project Name] is [one-sentence description of what it is], by [owner], written in [language] with [key libraries or frameworks]. [If it takes ideas or code from another project, name that project and its license here, and say which project's decisions win where they disagree.] [If the project has a roadmap, link it here and say where it's going.]
 
-This file holds the rules every change follows. Read the guide for the work at hand rather than all project documentation.
+This file holds the rules every change follows. Read the guide for the work at hand rather than all project documentation. Replace bracketed guide names with links to the project's files, and delete any entries the project doesn't have.
 
 | Working on | Read |
 | --- | --- |
-| Finding where something lives or understanding a subsystem | [the architecture docs](docs/architecture.md), [Project structure](#project-structure), then [REVIEW.md](REVIEW.md) |
+| Finding where something lives or understanding a subsystem | [the architecture docs], [Project structure](#project-structure), then [the review guide] |
 | Building or verifying a change | [Build and test](#build-and-test) |
-| [Area such as storage, formats, or saves] | [the relevant guides], and [REVIEW.md](REVIEW.md) |
-| Interface, layout, input, or drawing | [Interface](#interface), [the language and framework section](#language-and-framework), and [REVIEW.md](REVIEW.md) |
+| [Area such as storage, formats, or saves] | [the relevant guides], and [the review guide] |
+| Interface, layout, input, or drawing | [Interface](#interface), [the language and framework section](#language-and-framework), and [the review guide] |
 | [Area such as content, text, or the public API] | [the relevant guide] and [User-facing text](#user-facing-text) |
-| Roadmap, release, or documentation status | [the roadmap](docs/ROADMAP.md), and [Keeping docs current](#keeping-docs-current) |
+| Roadmap, release, or documentation status | [the roadmap], and [Keeping docs current](#keeping-docs-current) |
 
 [Describe the packages, modules, or folders side by side and how they depend on each other. Keep it short enough to scan: each one's job and what it must not know. Only name paths that exist.]
 
@@ -227,7 +227,7 @@ In a version such as `1.0.213`, `1.0` is the release, the `2` is the feature ban
 
 A band is one part of a release, such as [a named feature], that's worth having without the parts after it. Bands split a release into parts small enough to plan, try, and review one at a time. They're a guide to that, and bend when the work does: .NET, which they're after, defines a band by the quarter, but gives each release as many as it needs, and has the next release under way before the last band is out.
 
-- **Plan in bands, then in phases.** A large piece of work is split into bands, each listed in [the roadmap](docs/ROADMAP.md) with what it's for. A band is split into phases, usually three to five, numbered from 1 in each band, and each phase leaves [the product] working. Work that fits in one or two commits needs no band of its own, and goes in the one that's open.
+- **Plan in bands, then in phases.** A large piece of work is split into bands, each listed in [the roadmap] with what it's for. A band is split into phases, usually three to five, numbered from 1 in each band, and each phase leaves [the product] working. Work that fits in one or two commits needs no band of its own, and goes in the one that's open.
 - **Bands go in order**: `1xx`, then `2xx`, and so on, with one open at a time. Set `[version file]` to the next hundred, such as `1.0.200`, in the commit that starts a band. The last band ends there, however few numbers it used, and later fixes to it go in the open one. A release has as many bands as it needs, up to nine.
 - **A band ends working.** The packages' tests pass, and [the product] has been run. Its phases are done, or moved to another band or the next release, and the roadmap says which.
 - **A band can lead into the next release.** Its final phase can be what opens that release, such as a band of `1.0` opening `1.1`. `[version file]` then goes to the release's first band, such as `1.1.100`, in that phase's first commit.
@@ -240,16 +240,16 @@ A band is one part of a release, such as [a named feature], that's worth having 
 
 Describe only what works today.
 
-- [changelog.md](changelog.md): only changes a user would notice, under the version the build reports for that commit. [Describe how the version is derived, and note any file that sets the base version.]
-- `docs/ROADMAP.md` and [the scorecard](docs/scorecard.md): keep both short. The roadmap lists the phases of the open band, and when a band ends, it becomes a line under Done. The scorecard has [release]'s rows, with evidence, and whatever isn't finished; one from before is in the archive, and comes back when a change affects it. No percentages or estimates. Leave scope decisions to [owner].
-- [Lore or style guide]: only when [owner] asks.
-- [Format docs and schemas]: update them when a format or a command changes, and [saving docs] when the product treats its files differently. [Archive folder] holds the formats and changelogs from before [version], and stays as it is.
-- [Architecture doc] when a package, a session, or the way the product runs changes.
-- [README.md](README.md) when setup or build steps change, and this file when the layout or rules change.
+- If the project has a changelog, record only changes a user would notice, under the version the build reports for that commit. [Describe how the version is derived, and note any file that sets the base version.]
+- If the project has a roadmap or scorecard, keep both short. The roadmap lists the phases of the open band, and when a band ends, it becomes a line under Done. The scorecard has [release]'s rows, with evidence, and whatever isn't finished; one from before is in the archive, and comes back when a change affects it. No percentages or estimates. Leave scope decisions to [owner].
+- If the project has a lore or style guide, update it only when [owner] asks.
+- Update [format docs and schemas] when a format or a command changes, and [saving docs] when the product treats its files differently. [Archive folder] holds the formats and changelogs from before [version], and stays as it is.
+- If the project has architecture docs, update them when a package, a session, or the way the product runs changes.
+- If the project has a README, update it when setup or build steps change; update this file when the layout or rules change.
 
 State breaking changes, new dependencies, and anything you couldn't verify in the summary or commit message. If you notice a risk outside your task, report it rather than fixing it quietly.
 
-See [REVIEW.md](REVIEW.md) for the project's review checklist.
+If the project has a review guide, follow its review checklist.
 
 ## Personal Configuration
 
