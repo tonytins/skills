@@ -4,7 +4,7 @@ Replace the bracketed placeholders with your game's details, and delete any sect
 
 ## Project structure
 
-[Game Name] is [one-sentence description of what it is], by [owner], written in [language] with [key libraries or frameworks]. [If it takes ideas or code from another game or simulation, name that project and its license here, and say which project's decisions win where they disagree.] [If the game has a roadmap, link it here and say where it's going.]
+[Game Name] is [one-sentence description of what it is], by the owner, written in [language] with [key libraries or frameworks]. [If it takes ideas or code from another game or simulation, name that project and its license here, and say which project's decisions win where they disagree.] [If the game has a roadmap, link it here and say where it's going.]
 
 This file holds the rules every change follows. Read the guide for the work at hand rather than all project documentation. Replace bracketed guide names with links to the project's files, and delete any entries the project doesn't have.
 
@@ -108,11 +108,11 @@ A scenario covers the simulation; the interface is checked by running the game. 
 
 Approved:
 
-- [Owner]'s packages: [list].
+- The owner's packages: [list].
 - [Platform]'s packages: [list].
 - [Source material and legacy code] remain references, not runtime dependencies.
 
-Anything else needs [owner]'s approval and must build on [supported platforms] with [pinned constraints]. A dependency addition or version bump belongs in a change of its own and must be called out in the summary or commit message.
+Anything else needs the owner's approval and must build on [supported platforms] with [pinned constraints]. A dependency addition or version bump belongs in a change of its own and must be called out in the summary or commit message.
 
 ## Interface
 
@@ -194,7 +194,7 @@ Trust the reader. Lead with the outcome or decision, explain only what matters, 
 
 #### Game text
 
-How an agent writes text a player reads. [Owner] and other developers write it however they like.
+How an agent writes text a player reads. The owner and other developers write it however they like.
 
 [Game] is a game, and each part has its own voice. [All its text is in [locale], with spelling such as `[...]`.]
 
@@ -209,7 +209,7 @@ How an agent writes text a player reads. [Owner] and other developers write it h
 
 **In-universe text** is what comes from inside the game's world, such as [messages, notifications, dialogue, or news]. *Delete this section if the game has no in-universe text.*
 
-- Write what belongs to the game's world in [the lore document]. Read it before writing a line. **If it's on that page, it's settled. If it's only in the game's text, it's provisional**, and nothing has to agree with it. When a line needs a fact the page doesn't have, keep it vague or ask. Don't add to the page unless [owner] asks.
+- Write what belongs to the game's world in [the lore document]. Read it before writing a line. **If it's on that page, it's settled. If it's only in the game's text, it's provisional**, and nothing has to agree with it. When a line needs a fact the page doesn't have, keep it vague or ask. Don't add to the page unless the owner asks.
 - Where the text isn't hardcoded, treat the agent's lines as placeholders, good enough for now. Offer suggestions and advice, and leave the final lore to the user.
 - The user's lore doesn't have to describe literal reality to explore something real. Familiarity outranks realism, unless that's the point.
 - The [player] and [their world] are the user's. Never decide the [player]'s character or past, or [the world]'s history.
@@ -257,18 +257,18 @@ A band is one part of a release, such as [a named feature], that's worth having 
 - **Bands go in order**: `1xx`, then `2xx`, and so on, with one open at a time. Set `[version file]` to the next hundred, such as `1.0.200`, in the commit that starts a band. The last band ends there, however few numbers it used, and later fixes to it go in the open one. A release has as many bands as it needs, up to nine.
 - **A band ends working.** The packages' tests pass, and the game has been run. Its phases are done, or moved to another band or the next release, and the roadmap says which.
 - **A band can lead into the next release.** Its final phase can be what opens that release, such as a band of `1.0` opening `1.1`. `[version file]` then goes to the release's first band, such as `1.1.100`, in that phase's first commit.
-- **End a band on the next one's scaffold.** Once [owner] has agreed the next band's plan, the last phase of the open band lays its groundwork: types, formats, and checks that change nothing a player would notice. The next band then opens on its first working piece, as its phase 1. Skip it when there's nothing to lay, and take it out if the plan changes.
+- **End a band on the next one's scaffold.** Once the owner has agreed the next band's plan, the last phase of the open band lays its groundwork: types, formats, and checks that change nothing a player would notice. The next band then opens on its first working piece, as its phase 1. Skip it when there's nothing to lay, and take it out if the plan changes.
 - **Split a band that outgrows its theme** rather than stretch it. It has 100 numbers at most.
 - **Name the band and the phase** at the end of a commit's subject, such as `(1.0.2xx, phase 1)`.
-- **[Owner] decides** what the bands are and when a new release, such as `1.1.100`, begins.
+- **The owner decides** what the bands are and when a new release, such as `1.1.100`, begins.
 
 ## Keeping docs current
 
 Describe only what works today.
 
 - If the game has a changelog, record only changes a player would notice, under the version the build reports for that commit. [Describe how the version is derived, and note any file that sets the base version.]
-- If the game has a roadmap or scorecard, keep both short. The roadmap lists the phases of the open band, and when a band ends, it becomes a line under Done. The scorecard has [release]'s rows, with evidence, and whatever isn't finished; one from before is in the archive, and comes back when a change affects it. No percentages or estimates. Leave scope decisions to [owner].
-- If the game has a lore document, update it only when [owner] asks.
+- If the game has a roadmap or scorecard, keep both short. The roadmap lists the phases of the open band, and when a band ends, it becomes a line under Done. The scorecard has [release]'s rows, with evidence, and whatever isn't finished; one from before is in the archive, and comes back when a change affects it. No percentages or estimates. Leave scope decisions to the owner.
+- If the game has a lore document, update it only when the owner asks.
 - Update [save, scenario, definition, and command docs], and the schemas, when a format or a command changes, and [saving docs] when the game treats its files differently. [Archive folder] holds the formats and changelogs from before [version], and stays as it is.
 - If the game has architecture docs, update them when a package, a session, or the way the game runs changes.
 - If the game has a README, update it when setup or build steps change; update this file when the layout or rules change.

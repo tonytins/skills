@@ -6,5 +6,3 @@ Both templates are self-contained. Copy one into the root of a project and adapt
 
 - [general/](general/) is for apps, libraries, command-line tools, services, and other non-game projects.
 - [games/](games/) is for games and simulations, with sections for simulation rules, saves, moddable data, and in-universe text.
-
-The **Separate Concerns** section in both draws on Rhodium's *Separate concerns* and Hudini's *Compose from separate parts*, keeping the guidance each has that the other doesn't.
