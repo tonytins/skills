@@ -1,40 +1,29 @@
-# Cosmos gen3 notes
+# Cosmos gen3 reference notes
 
-Notes taken from the Cosmos documentation at <https://cosmosos.github.io/> on
-2026-10-15, plus checks against the Cosmos packages VentureOS uses. This is
-reference material, not a contract: when it disagrees with the installed
-package, the package wins.
+Lookup material for [SKILL.md](../SKILL.md). Notes taken from the Cosmos
+documentation at <https://cosmosos.github.io/> on 2026-10-15, plus checks
+against the Cosmos 3.0.94 and 3.0.99 packages and the `cosmos` CLI 3.0.99 on
+2026-12-28. This is reference material, not a contract: when it disagrees with
+the installed package or CLI, the installed package or CLI wins.
 
-## Version drift
+## Contents
 
-The docs follow the latest Cosmos release. VentureOS moved from **3.0.87** to
-**3.0.94**, the latest release on 2026-10-15, so the docs and the pinned
-package matched then. They drift apart again with every Cosmos release the
-project doesn't take.
-
-Names move between releases. The 3.0.87 to 3.0.94 upgrade needed these
-renames, a guide to what an upgrade can involve:
-
-| 3.0.87 | 3.0.94 |
-|---|---|
-| `Cosmos.Kernel.System.Vfs` (`VfsManager`, `MountFlags`) | `Cosmos.Kernel.System.FileSystem` |
-| `Cosmos.Kernel.System.Filesystems.Fat.FatFilesystemType` | `Cosmos.Kernel.System.FileSystem.Fat.FatFileSystemType` |
-| `VfsManager.RegisterFilesystem` | `VfsManager.RegisterFileSystem` |
-| `Cosmos.Kernel.System.Timer` | `Cosmos.Kernel.System.Timers` |
-| `Cosmos.Kernel.HAL.Interfaces.Devices.IBlockDevice` | `Cosmos.Kernel.HAL.Devices.Storage.IBlockDevice` |
-| `Network.Config`, `Network.DNS`, `Network.IPv4`, `Network.IPv4.DHCP` | Merged into `Cosmos.Kernel.System.Network` |
-| `Cosmos.Kernel.System.Mouse` | `Cosmos.Kernel.System.Input` |
-| No `SessionManager` | `Cosmos.Kernel.System.Sessions` |
-
-Before using an API from the docs, confirm it exists in the pinned version:
-build against it, or list the package's types with `ilspycmd -l c` on
-`~/.nuget/packages/cosmos.kernel.system/<version>/runtimes/linux-x64/lib/net10.0/Cosmos.Kernel.System.dll`.
-`Cosmos.Kernel.System` ships no XML doc file.
-
-`cosmos check` reports the toolchain and CLI status but not project pin
-updates. `cosmos update --check` reports both without installing anything,
-and `cosmos update -y` applies them without the interactive prompt, which
-fails outside a terminal.
+- [What gen3 is](#what-gen3-is)
+- [Toolchain and CLI](#toolchain-and-cli)
+- [Boot chain and lifecycle](#boot-chain-and-lifecycle)
+- [Stopping the machine](#stopping-the-machine)
+- [Error handling guidance](#error-handling-guidance)
+- [Ahead-of-time compiler limits](#ahead-of-time-compiler-limits)
+- [Feature switches](#feature-switches)
+- [Logging](#logging)
+- [Timers](#timers)
+- [Filesystem](#filesystem)
+- [Network](#network)
+- [Other subsystems](#other-subsystems)
+- [Plugs](#plugs)
+- [Experimental APIs](#experimental-apis)
+- [Testing](#testing)
+- [Doc pages](#doc-pages)
 
 ## What gen3 is
 
@@ -55,22 +44,44 @@ fails outside a terminal.
 - Install on Linux or macOS: `dotnet tool install -g Cosmos.Tools`, then
   `cosmos install`. This puts Clang, LLD, xorriso, QEMU and GDB bundles in
   `~/.cosmos/tools/`. QEMU is there even when it isn't on `PATH`.
-- `cosmos check`: system and tool information, and whether the CLI itself
-  has an update.
-- `cosmos update`: updates the tools and, inside a kernel project, moves the
-  `Cosmos.Sdk` and `Cosmos.*` package pins to the latest release.
+- `cosmos --version` prints the CLI version.
+- `cosmos check`: system and tool information, reporting whether the required
+  tools are installed. It doesn't report project pin updates. In 3.0.99 on
+  macOS arm64 it printed no CLI update while `cosmos update --check` did, so
+  use `cosmos update --check` when you need to know about updates.
+- `cosmos update --check` reports available CLI, tool and project pin updates
+  without installing anything.
+- `cosmos update` updates the tools, templates and, inside a kernel project,
+  moves the `Cosmos.Sdk` and `Cosmos.*` package pins to the latest release.
+  `-y`/`--auto` skips the prompt, which fails outside an interactive terminal;
   `--check` only reports; `--no-project` leaves project files alone;
-  `--version <v>` picks a version.
-- `cosmos build [-p project] [-a x64|arm64] [-c Debug|Release] [--all] [-v]`.
-  Output goes to `output-<arch>/`.
-- `cosmos run [-p project] [-a arch]`. Useful options:
+  `--version <v>` picks a version; `--prerelease` includes prereleases;
+  `--project <dir>` selects the project, defaulting to the current directory.
+- `cosmos build [-p project] [-a x64|arm64] [-c Debug|Release] [--all] [-v]
+  [--json]`. Output goes to `output-<arch>/`.
+- `cosmos run [-p project] [-a x64|arm64] [-m MB] [--cpu model]`. Useful
+  options:
   - `--headless`: no display window, serial only.
   - `--debug`: QEMU waits for GDB on port 1234 (`-s -S`).
-  - `--disk path[,ahci|nvme|usb|virtio-blk|virtio-blk-mmio]`, repeatable.
-  - `--nic none|e1000e|virtio-net-pci|virtio-net-device`. x64 defaults to an
-    e1000e NIC; ARM64 needs one attached explicitly.
-  - `--hostfwd tcp::4444-:4444`, repeatable.
-  - `-m <MB>` (default 512) and `--cpu <model>`.
+  - `--disk path[,ahci|nvme|usb|virtio-blk|virtio-blk-mmio]`, repeatable;
+    `virtio-blk-mmio` is ARM64 only.
+  - `--nic none|<QEMU model>`. Omitting it keeps QEMU's default NIC; `none`
+    tests the no-network path; examples include `e1000e` and
+    `virtio-net-device`. On ARM64, attach one explicitly.
+  - `--hostfwd [tcp|udp]:[hostaddr]:hostport-[guestaddr]:guestport`, repeatable.
+    Needs a network card. With `--nic` omitted, QEMU's default NIC is replaced
+    by a user-mode one of the same model.
+  - `-m <MB>` (default 512) and `--cpu <model>`. `--cpu` defaults to `host`
+    when KVM is available on x64 and falls back to `max` otherwise.
+  - `--keyboard <model>` and `--mouse <model>`. Both default to
+    `virtio-keyboard-device` and `virtio-mouse-device` on ARM64 and to `none`
+    on x64, where PS/2 is built into the chipset.
+  - `--audio <model>` (a QEMU HD Audio model, or `none`).
+  - `--usb-controller <model>`: `xhci` (default), `ehci`, `ohci` or
+    `ehci-ohci`.
+- On a Mac, the QEMU bundled by Cosmos 3.0.99 for ARM64 is unsigned and macOS
+  blocks it as it starts. A QEMU installed separately (for example with
+  Homebrew) boots the image with the options `cosmos run` prints.
 - `cosmos new <name>`, `cosmos info`, `cosmos uninstall`.
 
 ## Boot chain and lifecycle
@@ -107,6 +118,27 @@ Notes:
 - The Limine `cmdline:` entry arrives through
   `Environment.GetCommandLineArgs()`.
 
+### Kernel and boot structure
+
+- A kernel class inherits `Sys.Kernel` and overrides `BeforeRun()` and `Run()`;
+  it holds the Cosmos-specific calls and the panic. Everything that can be
+  decided or formatted without hardware lives in a separate kernel-free
+  project. A kernel-free project can be referenced by the kernel and tested
+  with an ordinary host test project.
+- Model boot as data: a step record with a name, an `IsCritical` flag, and a
+  delegate returning `null` on success or a reason string on failure. A
+  kernel-free sequence function runs the steps in order, catches exceptions
+  at each step's edge and converts them to `TypeName: message` reasons,
+  reports an optional step's failure and continues, and returns the first
+  critical failure without running later steps.
+- The kernel class builds the real step list, runs the sequence, and panics
+  on a critical failure. Only the boot calls the panic.
+- A panic is a dedicated `[DoesNotReturn]` method that writes the version, the
+  failed step, the reason, and a halted line to the logger, then loops on
+  `Sys.Power.Halt()`.
+- Alias `Sys = Cosmos.Kernel.System` and import
+  `Cosmos.Kernel.System.Diagnostics` globally to keep kernel code short.
+
 ## Stopping the machine
 
 - `Power.Halt()` parks the CPU until the next interrupt and then **returns**.
@@ -117,7 +149,7 @@ Notes:
 - `Cosmos.Kernel.Core.Panic.Halt(message)` is internal to Cosmos. A kernel
   writes its own panic on top of `Log` and `Power.Halt()`.
 
-## Error handling guidance from the Cosmos coding guidelines
+## Error handling guidance
 
 | Situation | Action |
 |---|---|
@@ -171,6 +203,13 @@ Drivers can be dropped or opted into in the `.csproj` with
   `"\n"`. `Write` boxes numbers, so prefer the typed overloads on hot paths.
 - With `CosmosEnableUART=false`, `Log` calls succeed but output goes nowhere.
 - The serial log is the first thing to read when a kernel doesn't come up.
+  Each boot phase logs a `[KMAIN]`, `[KERNEL]` or `[Kernel]` line, so the last
+  line shows how far it got.
+- A kernel logger that writes every line to serial first with a fixed prefix
+  (so kernel lines are distinguishable from Cosmos's own) and then to
+  `Console`, splitting on `\n` so each line gets the prefix, keeps a report
+  even when the console is what broke. Command output belongs on the console
+  alone.
 
 ## Timers
 
@@ -222,13 +261,27 @@ Drivers can be dropped or opted into in the `.csproj` with
   describe the primary adapter. `NetworkManager.Primary` is a
   `NetworkAdapter` struct, a handle that may name nothing (`IsValid`).
 - `DhcpClient.SendDiscoverPacket()` returns the elapsed milliseconds, or
-  `-1` on timeout, and applies the configuration.
+  `-1` on timeout, and applies the configuration. `DhcpClient` already
+  registers the DNS server its lease gives.
 - Manual setup: `IPConfig.Enable(address, mask, gateway)`.
 - Standard `TcpClient`, `TcpListener`, `NetworkStream` and
   `System.Net.Sockets.UdpClient` work. Cosmos has its own `UdpClient`, so
   name the .NET one in full when both namespaces are imported.
 - DNS: register a server with `DnsConfig.Add`, then use `Dns` (A records
-  only) or `DnsClient`.
+  only) or `DnsClient`. In 3.0.94, `DnsClient` is `IDisposable` (it binds
+  local port 53): `Connect(server)`, `SendQuery(name)`, then
+  `Receive(timeoutMs)`, which polls in 10 ms steps and returns `null` on no
+  answer.
+- Ping (3.0.94): `IcmpClient`, `IDisposable`: `Connect(address)`,
+  `SendEcho(id, sequence)`, then `Receive(ref EndPoint, timeoutMs)`, which
+  returns the elapsed milliseconds in 10 ms steps, or `-1`. IPv4 only; its
+  raw-packet `Send` and `ReceivePacket` are experimental (`COSMOS0002`).
+  `EndPoint` clashes with `System.Net.EndPoint` when both namespaces are
+  imported, so name Cosmos's in full.
+- ARP: a packet to a local address nobody answers waits in
+  `IPv4OutgoingBuffer` for up to 10,000 tries (several seconds), before any
+  receive timeout starts, then logs `ARP timeout`. It's bounded, but by a
+  count rather than a time.
 - QEMU user networking: guest on `10.0.2.0/24`, host at `10.0.2.2`,
   built-in DHCP.
 - Limits: the TCP stack doesn't retransmit, there's no half-close, and
@@ -275,6 +328,11 @@ Cosmos's own test kernels use `Cosmos.TestRunner.Framework`: tests run in
 that records failures without exceptions, then `Stop()`. Results go out over
 serial. It isn't confirmed whether that framework ships as a package usable
 outside the Cosmos repository.
+
+Kernel-free code can have ordinary host tests. The boot sequence rule is a
+good example: run steps in order, report optional failures and continue,
+stop on a critical failure, and treat a thrown step as a failure carrying the
+exception type and message. Host tests still don't prove the kernel boots.
 
 ## Doc pages
 

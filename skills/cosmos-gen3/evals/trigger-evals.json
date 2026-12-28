@@ -1,0 +1,22 @@
+[
+  {"query": "My Cosmos gen3 kernel boots to a blank screen in QEMU and the serial log stops right after the [KMAIN] line. How do I find what failed?", "should_trigger": true},
+  {"query": "Review this diff to my Cosmos kernel's boot code before I merge. It opens a file from BeforeRun, takes a lock inside a TimerManager callback, and flips CosmosEnableNetwork to false while still calling DhcpClient.", "should_trigger": true},
+  {"query": "My Cosmos kernel build fails with an error mentioning COSMOS0002 when I try to send a raw packet. Can I just add it to NoWarn?", "should_trigger": true},
+  {"query": "What's the difference between TimerManager and AlarmManager in Cosmos gen3? My timer callback hangs the kernel when it calls AlarmManager.", "should_trigger": true},
+  {"query": "I'm porting my kernel from Cosmos 3.0.87 and VfsManager.RegisterFilesystem doesn't exist anymore. What replaced it?", "should_trigger": true},
+  {"query": "My Cosmos kernel crashes when QEMU boots without a network card. How should I check for an adapter before touching NetworkManager.Primary?", "should_trigger": true},
+  {"query": "Write a panic handler for my Cosmos gen3 kernel. Cosmos's Panic.Halt is internal, and calling Power.Halt seems to return.", "should_trigger": true},
+  {"query": "My [Plug] class compiles but Console's method still behaves the old way. What am I missing in the Cosmos patcher setup?", "should_trigger": true},
+  {"query": "The Cosmos gen3 build fails in ILC with MakeGenericType when I add LINQ to my kernel. What does the ahead-of-time compiler allow?", "should_trigger": true},
+  {"query": "Before I build, is there a newer Cosmos CLI or package version available? I'm pinned to 3.0.99 and don't want my project files changed.", "should_trigger": true},
+  {"query": "My C# class library targets net8.0 and net10.0. Should I drop net8.0 now that it's out of support?", "should_trigger": false},
+  {"query": "Refactor src/Commis/Ledger.cs to use records and primary constructors instead of mutable classes.", "should_trigger": false},
+  {"query": "How do I write a Linux kernel module in C that probes a PCI device and exposes it through sysfs?", "should_trigger": false},
+  {"query": "How do I query a Cosmos DB container from a Node.js Azure Function using the JavaScript SDK?", "should_trigger": false},
+  {"query": "Configure QEMU to boot an Ubuntu x86_64 ISO with KVM acceleration on my Mac.", "should_trigger": false},
+  {"query": "My Godot C# project crashes on startup. Where do I find the log file?", "should_trigger": false},
+  {"query": "Explain UEFI Secure Boot and how to enroll my own keys in firmware.", "should_trigger": false},
+  {"query": "Set up a GitHub Actions workflow that builds and tests a Swift package on Linux.", "should_trigger": false},
+  {"query": "Write a .gitignore for a .NET project that builds into bin/ and obj/ and ignores Rider files.", "should_trigger": false},
+  {"query": "My Swift struct is public but other modules say it isn't Sendable. Why?", "should_trigger": false}
+]
