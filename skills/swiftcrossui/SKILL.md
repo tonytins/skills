@@ -84,6 +84,27 @@ let package = Package(
   line tools, a Swift Android SDK, and a matching Swift toolchain. `AppKitBackend` and
   `UIKitBackend` need only system frameworks.
 
+## Overriding the default backend
+
+`DefaultBackend` picks the platform's native backend, but the `SCUI_DEFAULT_BACKEND`
+environment variable overrides that choice at compile time. Point it at a built-in
+backend target to try that backend, such as GTK on another platform:
+
+```sh
+SCUI_DEFAULT_BACKEND=GtkBackend swift run
+```
+
+The recognized values are `AppKitBackend`, `UIKitBackend`, `GtkBackend`, `Gtk3Backend`,
+`WinUIBackend`, and `AndroidBackend` (where supported). The app target must depend on
+`DefaultBackend` for the override to take effect; naming a backend product directly
+bypasses it.
+
+The variable is read while SwiftPM evaluates the `DefaultBackend` target's manifest, so
+it controls which backend that target links. After changing it, run
+`swift package clean` if the build reports stale or missing symbols. The selected
+backend still needs its system dependencies (GTK 4 development files for `GtkBackend`,
+for example) and must be compatible with the host.
+
 ## App and scenes
 
 ```swift
