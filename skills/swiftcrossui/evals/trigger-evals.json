@@ -1,0 +1,22 @@
+[
+  {"query": "I want one Swift app that builds on both macOS and Linux. How do I set up Package.swift with a window group and the DefaultBackend?", "should_trigger": true},
+  {"query": "My button changes a @State variable but the label on screen never updates. What am I doing wrong?", "should_trigger": true},
+  {"query": "I changed a property on my ObservableObject model and the view still shows the old value. Do I need @Published on every property?", "should_trigger": true},
+  {"query": "My app crashes when I write to @AppStorage during init, with a message about there being no provider in the environment. How should I structure that?", "should_trigger": true},
+  {"query": "ForEach logs \"duplicate identifier in ForEach; view state may not act as you would expect\" when I render a list of items. How should IDs be set?", "should_trigger": true},
+  {"query": "The Gtk backend fails to link unless I clean the package first. I set SCUI_DEFAULT_BACKEND in the environment and switched from AppKit.", "should_trigger": true},
+  {"query": "What do I need to build a SwiftCrossUI app for Android? I have Swift 6.2 installed and the Android SDK.", "should_trigger": true},
+  {"query": "How do I share a custom value through the environment and read it in a child view? Looking at @Environment and @Entry.", "should_trigger": true},
+  {"query": "How do I add swift-log logging to my app and route App/logHandler so warnings show up in the console?", "should_trigger": true},
+  {"query": "Hot reload doesn't seem to do anything in my app bundled with Swift Bundler even though I marked the view @HotReloadable.", "should_trigger": true},
+  {"query": "My SwiftUI app's @StateObject resets whenever the parent view re-renders. How should I manage ownership of the model?", "should_trigger": false},
+  {"query": "How do I make a translucent UIVisualEffectView blur behind a toolbar in UIKit?", "should_trigger": false},
+  {"query": "I'm building a desktop menu with NSMenu and NSStatusItem in AppKit. How do I add a separator item?", "should_trigger": false},
+  {"query": "Set up a Tauri 2 app for macOS and Windows with a system tray icon and auto-updater.", "should_trigger": false},
+  {"query": "My Electron renderer process can't read a file with fs; how do I expose it through preload?", "should_trigger": false},
+  {"query": "How do I make a StatefulWidget rebuild when a FutureBuilder resolves in Flutter?", "should_trigger": false},
+  {"query": "In Jetpack Compose, how do I hoist state out of a screen composable?", "should_trigger": false},
+  {"query": "Write a minimal GTK 4 window in C that shows a button and a label.", "should_trigger": false},
+  {"query": "Explain how to use useEffect and useState to fetch data in a React component.", "should_trigger": false},
+  {"query": "How do I write a Swift 6 actor that protects a shared cache, and why does capturing it in a Task warn about data races?", "should_trigger": false}
+]

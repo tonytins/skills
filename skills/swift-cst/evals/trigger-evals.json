@@ -1,0 +1,22 @@
+[
+  {"query": "I'm reading the _0001_Strings.cst files from a The Sims Online install in Swift. Is there a parser for the caret-separated tables?", "should_trigger": true},
+  {"query": "CST.parse returns \"*** MISSING ***\" for a key I know is in the file. Why does the lookup miss it?", "should_trigger": true},
+  {"query": "The text I read has \"%s\" and \"%d\" still in it after calling CST.format. Are all printf specifiers supported?", "should_trigger": true},
+  {"query": "My table's problems array contains unclosedValue and repeatedKey. Should I throw on those or keep going?", "should_trigger": true},
+  {"query": "How do multiline values work in a .cst file? The caret is on a line by itself and the next line continues the text.", "should_trigger": true},
+  {"query": "What is the lookup order for numbered keys like 1.label and a zero-based position when both match?", "should_trigger": true},
+  {"query": "I have a directory of .cst files with names like _005A_Names.cst and #005A#Desc.cst. Does the library load those into an index?", "should_trigger": true},
+  {"query": "Old Sims files decode as garbage. Does the reader fall back from UTF-8 to Windows-1252 on its own?", "should_trigger": true},
+  {"query": "Using UIText to look up a catalog string gives me the missing marker where I expected nil. What's the difference between text and textIfPresent?", "should_trigger": true},
+  {"query": "My code calls the async UIText lookup and the compiler marks it deprecated. What should I replace it with?", "should_trigger": true},
+  {"query": "How do I read a Sims 2 SimPE package and list the resources in a .package file in Swift?", "should_trigger": false},
+  {"query": "Write a Swift CSV parser that handles quoted fields and embedded commas.", "should_trigger": false},
+  {"query": "How do I decode a JSON file with nested keys using Codable in Swift?", "should_trigger": false},
+  {"query": "Localize my SwiftUI app with LocalizedStringKey and a String Catalog. How do I add a new language?", "should_trigger": false},
+  {"query": "Use ICU MessageFormat for pluralization in my iOS app's strings files.", "should_trigger": false},
+  {"query": "Parse YAML frontmatter from a Markdown file in Swift.", "should_trigger": false},
+  {"query": "How do I make a Swift package that supports macOS 13 and Swift 6.3 tools version?", "should_trigger": false},
+  {"query": "Read a WinUI resource string from a .resw file in C#.", "should_trigger": false},
+  {"query": "What is the file format of a .bcf file used by SimCity 4?", "should_trigger": false},
+  {"query": "How do I parse an INI file with sections and comments in Go?", "should_trigger": false}
+]
