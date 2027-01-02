@@ -54,3 +54,23 @@ bin/cli.d.mts
 
 # Personal, machine-specific files
 .local
+.local/
+
+# Swift
+.build/
+.swiftpm/
+DerivedData/
+xcuserdata/
+*.dSYM
+*.xcresult
+
+# .NET
+[Bb]in/
+[Oo]bj/
+artifacts/
+[Tt]est[Rr]esult*/
+*.nupkg
+*.snupkg
+*.binlog
+.vs/
+*.user
