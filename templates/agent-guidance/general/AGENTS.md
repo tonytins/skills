@@ -40,7 +40,7 @@ Favor forward compatibility: older readers should safely handle what newer write
 - Move the version or format only for a change older readers can't safely handle, and reject unsupported versions or required features with a clear error.
 - Test both directions: old data with the new reader, and new optional data with a reader that doesn't know it.
 - Add only the compatibility behavior the format needs, without speculative extension machinery.
-- [If the project replaces an earlier version, another language, or another format:] Port what the product does, not how the old code did it. It should behave like the old one, but doesn't have to match it tick for tick; where a match comes cheap, keep it. Match behavior users depend on.
+- [If the project replaces an earlier version, another language, or another format:] Port what the product does, not how the old code did it. It should behave like the old one, but doesn't have to match it exactly; where a match comes cheap, keep it. Match behavior users depend on.
 - List the supported platforms, versions, and formats, and note any that aren't supported yet. Meeting an unsupported one, the product says so, and never skips it in silence.
 - CI may build and test on only some supported platforms. Say when a change was tried on one platform and not another.
 
@@ -77,7 +77,7 @@ Tests cover logic; the interface is checked by running the program. [Describe ho
 
 [If using a snapshot format, document its version, what a reader can skip, how a check waits for the interface to change, how controls are named and placed, and which values are never written, such as secure text.]
 
-[Hold inputs across a tick or frame if the toolkit can miss a press and release between them.]
+[If the toolkit can miss a press and release between updates, hold inputs until the next one.]
 
 ## [Language] and [framework]
 
@@ -119,12 +119,6 @@ Anything else needs the owner's approval and must build on [supported platforms]
 - Assets from elsewhere keep their own license, and so does anything made from them: [example] stays under [its license], however it's changed. It has to be compatible with [code license].
 - Say where assets came from in the README beside them, and list the project's own in [its assets README].
 
-## Sessions, not modes
-
-*Delete this section if the product has no separate modes.*
-
-[Feature A], [feature B], and [other mode] are separate sessions over the same core. Each one chooses its own interface, commands, and rules ([example]). Don't add a flag that a shared loop checks to tell them apart. If two sessions need the same behavior, share the piece, not the loop.
-
 ## Golden Rules
 
 ### Design Process
@@ -147,7 +141,7 @@ When a design gets complicated, look for two jobs being done as one. Pull them a
 - **Keep the rule apart from what carries it out**, so the rule can be tested with no screen open. Whoever carries something out is told what to do, not which case it's in: a confirmation is handed what to do with the answer.
 - **Pass plain values across the line.** If one side has to know how the other works, the line is in the wrong place.
 - **Add a piece before another case.** When a third kind joins a rule written for two, take the rule out first, and the new kind becomes one more value handed to it.
-- **Reach for a plain value first**, and a protocol, such as [example], once several kinds answer the same question.
+- **Reach for a plain value first**, and a protocol or interface, such as [example], once several kinds answer the same question.
 - **Split when there are two concerns, not to be tidy.** Something only ever changed, read, and tested with its neighbor belongs with it, and a layer that only passes things along separates nothing.
 
 ### Never crash (Outranks Feature Work)
@@ -155,11 +149,11 @@ When a design gets complicated, look for two jobs being done as one. Pull them a
 A crash loses the user's work. Stability outranks features.
 
 - Handle errors where they happen. A bad file, a click off the content, or an action the target can't take is reported to the user, and the program goes on. Don't swallow a failure, substitute a silent default, or show success for a step that was skipped.
-- File contents, arguments, settings, input events, save data, and definitions must not reach code that assumes they are valid.
+- File contents, arguments, settings, input events, and saved data must not reach code that assumes they are valid.
 - A failure stays local to its boundary. Report it plainly, leave the user's data unchanged where possible, and keep the program running. A new kind of failure needs a focused test that triggers it.
 - Validate everything that crosses a boundary: files, input, indices, and sizes. Check sizes before converting or slicing.
 - Bound every loop that depends on the outside world.
-- Don't block the frame loop, and don't allocate per item in it.
+- Don't block the main loop or the interface.
 
 ### Reduce Cognitive Complexity
 
@@ -190,7 +184,6 @@ How an agent writes text a user reads. The owner and other developers write it h
 
 - Keep it tight: no padding, no remedies, and no advice.
 - Say what the user can see happening, and add only the context they can't see. `[Example]` says why a thing can't be done, and stops there.
-- Buttons, menu items, tabs, and window titles are in title case, as Apple and Gnome have it: `Start Over`, `Load a City`. Labels, descriptions, and questions are in sentence case.
 - Say what a choice would lose, such as changes since the last save. That's context, not advice.
 - Use the product's own words where they're part of using it, such as calling a [role] a [term].
 - Name things the way the user knows them, and leave out explanations the user expects.
@@ -241,10 +234,10 @@ A band is one part of a release, such as [a named feature], that's worth having 
 Describe only what works today.
 
 - If the project has a changelog, record only changes a user would notice, under the version the build reports for that commit. [Describe how the version is derived, and note any file that sets the base version.]
-- If the project has a roadmap or scorecard, keep both short. The roadmap lists the phases of the open band, and when a band ends, it becomes a line under Done. The scorecard has [release]'s rows, with evidence, and whatever isn't finished; one from before is in the archive, and comes back when a change affects it. No percentages or estimates. Leave scope decisions to the owner.
+- If the project has a roadmap or scorecard, keep both short. The roadmap lists the work that's open, and finished work shrinks to a line. The scorecard covers [release], with evidence, and whatever isn't finished. No percentages or estimates. Leave scope decisions to the owner.
 - If the project has a lore or style guide, update it only when the owner asks.
-- Update [format docs and schemas] when a format or a command changes, and [saving docs] when the product treats its files differently. [Archive folder] holds the formats and changelogs from before [version], and stays as it is.
-- If the project has architecture docs, update them when a package, a session, or the way the product runs changes.
+- Update [format docs and schemas] when a format or a command changes, and [saving docs] when the product treats its files differently. [If older docs are archived, say where, and leave them as they are.]
+- If the project has architecture docs, update them when a package or the way the product runs changes.
 - If the project has a README, update it when setup or build steps change; update this file when the layout or rules change.
 
 State breaking changes, new dependencies, and anything you couldn't verify in the summary or commit message. If you notice a risk outside your task, report it rather than fixing it quietly.

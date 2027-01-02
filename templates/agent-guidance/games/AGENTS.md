@@ -15,7 +15,7 @@ This file holds the rules every change follows. Read the guide for the work at h
 | Saves, scenarios, definitions, or formats | [the relevant guides], and [the review guide] |
 | Interface, layout, input, or drawing | [Interface](#interface), [the language and engine section](#language-and-engine), and [the review guide] |
 | Simulation, game rules, or state | [Game rules](#game-rules) and [the review guide] |
-| Headlines, advice, or anyone in the game | [the lore document] and [Game text](#game-text) |
+| In-universe text, such as [dialogue, messages, or news] | [the lore document] and [Game text](#game-text) |
 | Roadmap, release, or documentation status | [the roadmap], and [Keeping docs current](#keeping-docs-current) |
 
 [Describe the packages, modules, or folders side by side and how they depend on each other. Keep it short enough to scan: each one's job and what it must not know. Only name paths that exist.]
@@ -74,7 +74,7 @@ Keep dependencies that several packages share at the same version in all of them
 
 *Delete this section if the game has no interface.*
 
-A scenario covers the simulation; the interface is checked by running the game. [Describe how to inspect a running instance, such as an opt-in snapshot file or an accessibility dump, and say what it may and may not be used for. It must never become a way to drive the game.]
+Tests cover the game's rules; the interface is checked by running the game. [Describe how to inspect a running instance, such as an opt-in snapshot file or an accessibility dump, and say what it may and may not be used for. It must never become a way to drive the game.]
 
 [If using a snapshot format, document its version, what a reader can skip, how a check waits for the interface to change, how controls are named and placed, and which values are never written, such as secure text.]
 
@@ -86,7 +86,7 @@ A scenario covers the simulation; the interface is checked by running the game. 
 - Match the project's [language mode] and its existing naming and formatting.
 - Use the resolved [dependencies] sources in `[build directory]` as the reference for their APIs. [Note which branch or release they track.]
 - Read input and update state before drawing, and keep drawing free of game changes.
-- Find a target's resources with [resource helper], never [direct bundle lookup], which stops the game when their folder is missing. A test looks for it.
+- Find resources through [resource helper] rather than [direct lookup], so a missing folder is reported instead of stopping the game.
 - Load textures and fonts once, after [window init], and unload them before [window close]. A missing asset is reported, and the game carries on.
 - Keep state changes separate from output: validate input before changing state, and let readers render from state without changing it.
 - Keep dependencies few.
@@ -97,12 +97,12 @@ A scenario covers the simulation; the interface is checked by running the game. 
 
 - **Keep the core free of the engine.** No [rendering library], window state, frame timing, or input in [core module]. Rendering reads the simulation and never writes it. If a rule can't be tested without a window, it's in the wrong place.
 - **The simulation is deterministic.** The same seed and the same actions make the same world. Pass the simulation's [seeded generator] to anything random, and never use the system generator or the clock in the simulation. [The date] may name a save file; it may not steer the game.
-- **Players change the game through commands.** Whatever a player does is a [command], carried out by [apply command], so a game replayed from its log is the one that was played. A new thing to do is a new command, and checks what it's given. [Mode-specific rules, such as an editor's free placement,] are a session's rule, not a command.
+- **Players change the game through commands.** Whatever a player does is a [command], carried out by [apply command], so a game replayed from its log is the one that was played. A new thing to do is a new command, and checks what it's given. [Rules that belong to one mode, such as what an editor allows,] stay with that mode, not in the command.
 - **Ticks are fixed size.** Game speed changes how many ticks run per frame, not how long a tick is.
-- **What waits on the player goes by the player's time.** [A timed choice] stands for minutes of play, not months of the game, so there's time to answer at any speed. [Player time] counts it, kept by whatever runs the clock, never by the game state. What time has run out on is a command, so a replay agrees. What the world does by itself, such as growth or disasters, goes by its calendar.
-- **The world is the state.** [A tile's kind, zone, and development] live in the [map], and the renderer reads them from there. Don't keep a second list of [buildings] beside it.
-- **New state goes in the save.** A field that lasts from one tick to the next is saved and restored, as a field with a default or a box of its own, described in [save format doc] and its schema; a test fails until both have it. The format's version only moves for a change older readers can't safely read.
-- **Keep data in plain text.** Definitions, scenarios, and tuning live in [data files] where a mod can change them, not hard-coded. A change to what those files hold changes the schemas in [schema folder] too.
+- **What waits on the player goes by the player's time.** [A timed choice] stands for minutes of play, not days on the game's calendar, so there's time to answer at any speed. [Player time] counts it, kept by whatever runs the clock, never by the game state. What time has run out on is a command, so a replay agrees. What the world does by itself, such as [weather or growth], goes by the game's calendar.
+- **The world is the state.** [An object's kind, position, and condition] live in [the world state], and the renderer reads them from there. Don't keep a second list of [objects] beside it.
+- **New state goes in the save.** A field that lasts from one tick to the next is saved and restored, with a default for saves that lack it, and described in [save format doc]. [If the format has a schema, or a test that checks new fields are saved, name it here.] The format's version only moves for a change older readers can't safely read.
+- **Keep data in plain text.** Definitions, scenarios, and tuning live in [data files] where a mod can change them, not hard-coded. [If they have schemas, update those with them.]
 
 ## Dependencies
 
@@ -125,17 +125,11 @@ Anything else needs the owner's approval and must build on [supported platforms]
 
 ## Art and assets
 
-[Game]'s own sprites and assets, such as [icons, portraits, and an example mod's art], are under [asset license], so anyone can use them for anything. The code stays under [code license].
+[Game]'s own sprites and assets, such as [sprites, sounds, or icons], are under [asset license], so anyone can use them for anything. The code stays under [code license].
 
 - New art made for [game] goes under [asset license], and says so in the README beside it.
 - Art from elsewhere keeps its own license, and so does anything made from it: [example] stays under [its license], however it's been recolored or painted over. It has to be compatible with [code license].
 - Say where art came from in the README beside it, and list the game's own in [its assets README].
-
-## Sessions, not modes
-
-*Delete this section if the game has no separate modes.*
-
-[Play], [the editor], and [other session] are separate sessions over the same core. Each one chooses its own windows, tools, and rules ([example]). Don't add a flag that a shared loop checks to tell them apart. If two sessions need the same behavior, share the piece, not the loop.
 
 ## Golden Rules
 
@@ -155,23 +149,23 @@ When a design gets complicated, look for two jobs being done as one. Pull them a
 
 - **Give each decision one owner**, and have everything else ask it. Two places that both decide will disagree.
 - **Split by what changes for different reasons.** What the game does, when the player has to answer, how it looks, what it's called, and how it's kept on disk each change on their own.
-- **Keep what's for show apart from what counts.** [Headlines, advice, portraits, and hover text] read the game and never steer it, so they can differ between players, and a mod can change them without a save knowing.
+- **Keep what's for show apart from what counts.** [Flavor text, portraits, and tooltips] read the game and never steer it, so they can differ between players, and a mod can change them without a save knowing.
 - **Keep the rule apart from what carries it out**, so the rule can be tested with no window open. Whoever carries something out is told what to do, not which case it's in: [a confirmation] is handed what to do with the answer.
 - **Pass plain values across the line.** If one side has to know how the other works, the line is in the wrong place.
 - **Add a piece before another case.** When a third kind joins a rule written for two, take the rule out first, and the new kind becomes one more value handed to it.
-- **Reach for a plain value first**, and a protocol, such as [example], once several kinds answer the same question.
+- **Reach for a plain value first**, and a protocol or interface, such as [example], once several kinds answer the same question.
 - **Split when there are two concerns, not to be tidy.** Something only ever changed, read, and tested with its neighbor belongs with it, and a layer that only passes things along separates nothing.
 
 ### Never crash (Outranks Feature Work)
 
 A crash loses the player's world. Stability outranks features.
 
-- Handle errors where they happen. A bad save, a click off the map, or a tool on something it can't use is reported to the player, and the game goes on. Don't swallow a failure, substitute a silent default, or show success for a step that was skipped.
+- Handle errors where they happen. A bad save, a click outside the world, or an action the target can't take is reported to the player, and the game goes on. Don't swallow a failure, substitute a silent default, or show success for a step that was skipped.
 - File contents, arguments, settings, input events, save data, scenario data, and definitions must not reach code that assumes they are valid.
 - A failure stays local to its boundary. Report it plainly, leave the player's world unchanged where possible, and keep the game running. A new kind of failure needs a focused test that triggers it.
 - Validate everything that crosses a boundary: files, input, indices, and sizes. Check sizes before converting or slicing.
 - Bound every loop that depends on the outside world.
-- Don't block the frame loop, and don't allocate per item or tile in it.
+- Don't block the frame loop, and don't allocate per item in it.
 
 ### Reduce Cognitive Complexity
 
@@ -202,7 +196,6 @@ How an agent writes text a player reads. The owner and other developers write it
 
 - Keep it tight: no padding, no remedies, and no advice.
 - Say what the player can see happening, and add only the context they can't see. `[Example]` says why a thing can't be done, and stops there.
-- Buttons, menu items, tabs, and window titles are in title case, as Apple and Gnome have it: `Start Over`, `Load a City`. Labels, descriptions, and questions are in sentence case.
 - Say what a choice would lose, such as changes since the last save. That's context, not advice.
 - Use the game's own words where they're part of playing, such as calling [role] a [term].
 - Name things the way the player knows them, and leave out explanations the player expects.
@@ -214,13 +207,12 @@ How an agent writes text a player reads. The owner and other developers write it
 - The user's lore doesn't have to describe literal reality to explore something real. Familiarity outranks realism, unless that's the point.
 - The [player] and [their world] are the user's. Never decide the [player]'s character or past, or [the world]'s history.
 - Write it in [the voice, tense, and case], as in `[example]`.
-- Urgent text says what's wrong first, and jokes after, if at all.
-- Stop at the joke. Most lines are one flat statement with the nonsense built in; add a second only for a turn the first can't make.
+- Urgent text says what's wrong first.
 - Don't have characters, documents, or interface text recite how their world works. People don't tell each other things they both already know. If two people discuss the setting, give one a reason that fits the moment, such as disagreeing, warning, or deciding.
 - Never use "as you know" or a similar nod to shared knowledge to slip in a fact. If a detail matters, show it through use, consequence, or a decision; if it doesn't, leave it out.
 - Foreshadow with an ordinary detail. `[Example]` never mentions what's to come.
 - The people in it are people: no one is a prop, and a trait is only who someone is, as in `[example]`.
-- Report nonsense with a straight face, in the manner of whoever is reporting it. [Note any in-world publications or sources and how each sounds.]
+- [Describe the tone, such as dry, comic, or grave, and where it changes. Note any in-world publications or sources and how each sounds.]
 - Write new lines rather than borrowing another game's. A nod is fine.
 
 ### Credits
@@ -267,10 +259,10 @@ A band is one part of a release, such as [a named feature], that's worth having 
 Describe only what works today.
 
 - If the game has a changelog, record only changes a player would notice, under the version the build reports for that commit. [Describe how the version is derived, and note any file that sets the base version.]
-- If the game has a roadmap or scorecard, keep both short. The roadmap lists the phases of the open band, and when a band ends, it becomes a line under Done. The scorecard has [release]'s rows, with evidence, and whatever isn't finished; one from before is in the archive, and comes back when a change affects it. No percentages or estimates. Leave scope decisions to the owner.
+- If the game has a roadmap or scorecard, keep both short. The roadmap lists the work that's open, and finished work shrinks to a line. The scorecard covers [release], with evidence, and whatever isn't finished. No percentages or estimates. Leave scope decisions to the owner.
 - If the game has a lore document, update it only when the owner asks.
-- Update [save, scenario, definition, and command docs], and the schemas, when a format or a command changes, and [saving docs] when the game treats its files differently. [Archive folder] holds the formats and changelogs from before [version], and stays as it is.
-- If the game has architecture docs, update them when a package, a session, or the way the game runs changes.
+- Update [save, scenario, definition, and command docs], and the schemas, when a format or a command changes, and [saving docs] when the game treats its files differently. [If older docs are archived, say where, and leave them as they are.]
+- If the game has architecture docs, update them when a package or the way the game runs changes.
 - If the game has a README, update it when setup or build steps change; update this file when the layout or rules change.
 
 State breaking changes, new dependencies, and anything you couldn't verify in the summary or commit message. If you notice a risk outside your task, report it rather than fixing it quietly.
